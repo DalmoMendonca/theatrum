@@ -136,7 +136,7 @@ def spend(ledger,kind,quantity,limit):
 def generate_image(prompt,refs,path,cfg,args,ledger):
     if path.exists() and path.stat().st_size>0:return
     spend(ledger,"image_requests",1,args.max_images)
-    model=os.getenv("OPENAI_IMAGE_MODEL","gpt-image-1.5")
+    model=os.getenv("OPENAI_IMAGE_MODEL","gpt-image-2.6-sunburst")
     body={"model":model,"prompt":prompt,"size":"1536x1024","quality":args.quality,"n":1}
     headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"]}
     if refs:
@@ -149,6 +149,7 @@ def generate_image(prompt,refs,path,cfg,args,ledger):
         r=requests.post("https://api.openai.com/v1/images/generations",headers=headers,json=body,timeout=300)
     data=checked(r).json()
     tmp=path.with_suffix(".tmp");tmp.write_bytes(base64.b64decode(data["data"][0]["b64_json"]));tmp.replace(path)
+    save(path.with_suffix(".json"),{"model":model,"quality":args.quality,"prompt":prompt,"references":[p.name for p in refs],"usage":data.get("usage")})
 def visuals(cfg,pl,out,args):
     d=out/"images";d.mkdir(exist_ok=True);ledger=out/"spend.json"
     style=cfg["style"]
@@ -219,19 +220,40 @@ def timestamp(x):
     return f"{h:02}:{m:02}:{s:02},{ms:03}"
 def concat_file(paths,p):
     p.write_text("\n".join("file '"+str(x.resolve()).replace("'","'\\''")+"'" for x in paths)+"\n")
+def title_card(path,heading,subheading,credit):
+    from PIL import Image, ImageDraw, ImageFont
+    im=Image.new("RGB",(1920,1080),"#201d1b")
+    draw=ImageDraw.Draw(im)
+    candidates=["/System/Library/Fonts/Supplemental/Georgia.ttf","/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf","/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf"]
+    font=next((p for p in candidates if Path(p).exists()),None)
+    if not font:raise RuntimeError("Install Georgia, DejaVu Serif or Liberation Serif")
+    def label(y,txt,size,fill):
+        draw.text((960,y),txt,font=ImageFont.truetype(font,size),fill=fill,anchor="mm")
+    draw.rectangle((72,72,1848,1008),outline="#8c7761",width=2)
+    label(200,"THEATRUM",32,"#c7ad86")
+    label(475,heading,130 if len(heading)<25 else 75,"#f0e5d1")
+    label(625,subheading,46,"#f0e5d1")
+    label(850,credit,26,"#c7ad86")
+    im.save(path)
+def slate(path,p,seconds):
+    run("ffmpeg","-hide_banner","-loglevel","error","-y","-loop","1","-i",path,"-vf",f"fps=24,format=yuv420p,fade=t=in:st=0:d=0.45,fade=t=out:st={seconds-0.45}:d=0.45","-t",seconds,"-c:v","libx264","-preset","fast","-crf","19","-an",p)
 def render(cfg,pl,out,args):
-    tl=read(out/"timeline.json");cues=tl["cues"];total=tl["duration"]
+    tl=read(out/"timeline.json");cues=tl["cues"];total=tl["duration"];intro=4;outro=4
     srt=out/"captions.srt"
-    srt.write_text("\n".join(f"{i+1}\n{timestamp(c['start'])} --> {timestamp(c['end'])}\n"+textwrap.fill(c["text"],42)+"\n" for i,c in enumerate(cues)),encoding="utf-8")
+    srt.write_text("\n".join(f"{i+1}\n{timestamp(c['start']+intro)} --> {timestamp(c['end']+intro)}\n"+textwrap.fill(c["text"],42)+"\n" for i,c in enumerate(cues)),encoding="utf-8")
     a=out/"audio-list.txt";concat_file(sorted((out/"audio").glob("*.mp3")),a)
-    run("ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",a,"-af","loudnorm=I=-18:TP=-1.5:LRA=9","-ar","48000","-ac","2",out/"mix.wav")
+    run("ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",a,"-f","lavfi","-i",f"anoisesrc=color=pink:amplitude=0.007:r=48000:d={total}","-filter_complex",f"[0:a]loudnorm=I=-18:TP=-1.5:LRA=9,aresample=48000,aformat=channel_layouts=stereo[voice];[1:a]lowpass=f=450,highpass=f=70,aformat=channel_layouts=stereo[room];[voice][room]amix=inputs=2:duration=first:normalize=0,adelay={intro*1000}:all=1,apad=pad_dur={outro}[mixed]","-map","[mixed]","-ar","48000","-ac","2",out/"mix.wav")
     # One composition per dramatic beat, with alternating subtle push/pull.
     segments=[]
     for c in cues:
         if not segments or segments[-1][0]!=c["shot"]:segments.append((c["shot"],c["start"]))
     segments[0]=(segments[0][0],0)
     d=out/"video";d.mkdir(exist_ok=True)
-    clips=[];fps=24; previous=0
+    title_card(d/"intro.png",cfg["title"],cfg["author"]+" · "+str(cfg["year"]),"An illustrated dramatic performance")
+    title_card(d/"outro.png","End of the play","Original dialogue · Public domain","AI-assisted voices and illustrations")
+    slate(d/"intro.png",d/"intro.mp4",intro)
+    slate(d/"outro.png",d/"outro.mp4",outro)
+    clips=[d/"intro.mp4"];fps=24; previous=0
     for i,(sid,start) in enumerate(segments):
         end=segments[i+1][1] if i+1<len(segments) else total
         target=round(end*fps);frames=max(1,target-previous);previous+=frames
@@ -239,10 +261,15 @@ def render(cfg,pl,out,args):
         zoom=f"1+0.06*on/{frames}" if i%2==0 else f"1.06-0.06*on/{frames}"
         filt=f"scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s=1920x1080:fps={fps},format=yuv420p"
         run("ffmpeg","-hide_banner","-loglevel","error","-y","-i",out/"images"/f"shot-{sid:03}.png","-vf",filt,"-frames:v",frames,"-c:v","libx264","-preset","fast","-crf","19","-an",p)
+    clips.append(d/"outro.mp4")
     v=out/"video-list.txt";concat_file(clips,v)
     run("ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",v,"-i",out/"mix.wav","-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-b:a","192k","-shortest","-movflags","+faststart",out/"master.mp4")
     # Burn readable subtitles into the screening copy; retain separate SRT and clean master.
     run("ffmpeg","-hide_banner","-loglevel","error","-y","-i",out/"master.mp4","-vf","subtitles=captions.srt:force_style='FontSize=22,Outline=2,Shadow=1,MarginV=24'","-c:v","libx264","-preset","fast","-crf","19","-c:a","copy","-movflags","+faststart",out/"film.mp4") if Path.cwd()==out else burn(out)
+    expected=total+intro+outro
+    actual=duration(out/"film.mp4")
+    if abs(actual-expected)>0.75:raise RuntimeError(f"Render duration mismatch: {actual:.2f}s vs {expected:.2f}s")
+    save(out/"render-report.json",{"duration_seconds":actual,"expected_duration_seconds":expected,"caption_count":len(cues),"shot_count":len(segments),"requires_artistic_review":True})
     print("Rendered",out/"film.mp4",flush=True)
 def burn(out):
     subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i","master.mp4","-vf","subtitles=captions.srt:force_style='FontSize=22,Outline=2,Shadow=1,MarginV=24'","-c:v","libx264","-preset","fast","-crf","19","-c:a","copy","-movflags","+faststart","film.mp4"],cwd=out,check=True)
