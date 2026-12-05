@@ -1,0 +1,2 @@
+# Theatrum
+Noncommercial cinematic adaptations of public-domain plays. Source text is immutable; acting, blocking and visuals interpret the original. Local production engine, public screening room on Netlify. No generated content or spend by default. The first work is Trifles by Susan Glaspell. The audience is readers, theatre lovers and students. The website is a quiet catalogue, not a fake studio dashboard.

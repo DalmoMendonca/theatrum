@@ -1,0 +1,2 @@
+# Visual language
+The printed playbill: ivory paper #eee8d9, carbon ink #24231f, oxblood #772c2b, subdued brown #625c52. Georgia/serif for literary titles, system sans for functional metadata. Hairline rules, generous margins, no cards/pills. Responsive single-column reading order. Real production artwork and video only after assets exist; no stock film stills or simulated completion. Surface mode: Experience.

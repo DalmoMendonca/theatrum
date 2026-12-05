@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.netlify/
+.venv/
+__pycache__/
+output/
+client_secrets.json
+youtube-token.json
+*.mp4

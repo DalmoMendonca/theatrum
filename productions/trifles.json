@@ -1,0 +1,136 @@
+{
+  "title": "Trifles",
+  "author": "Susan Glaspell",
+  "year": 1916,
+  "source": "https://www.gutenberg.org/files/10623/10623-h/10623-h.htm",
+  "source_title": "TRIFLES",
+  "next_title": "THE OUTSIDE",
+  "rights": "Original play first published in 1920; public domain in the United States.",
+  "style": "1916 rural Iowa, restrained American realist cinema, desaturated winter earth tones, soft natural window light, fine 35mm film grain, period-authentic clothes, visually coherent farmhouse, dramatic psychological understatement, no modern objects, no letters or text, horizontal widescreen frame",
+  "setting": "An abandoned farmhouse kitchen in Iowa on a bitter winter day. Cast iron stove, rocker, table, pieced quilt, wooden cupboard, dirty roller towel, left stairway, right front-room door, rear outside door.",
+  "cast": {
+    "COUNTY ATTORNEY": {
+      "description": "George Henderson, young ambitious county attorney, clean shaven, dark wool overcoat, tidy dark hair, alert self-assured face",
+      "gender": "male",
+      "preferred": [
+        "George",
+        "Brian",
+        "Daniel"
+      ]
+    },
+    "SHERIFF": {
+      "description": "Henry Peters, middle-aged broad sheriff, weathered face, neat moustache, heavy charcoal overcoat",
+      "gender": "male",
+      "preferred": [
+        "Bill",
+        "Chris",
+        "Roger"
+      ]
+    },
+    "HALE": {
+      "description": "Lewis Hale, middle-aged neighboring farmer, rough hands, ruddy weathered face, brown wool coat and work cap",
+      "gender": "male",
+      "preferred": [
+        "Charlie",
+        "Liam",
+        "Adam"
+      ]
+    },
+    "MRS PETERS": {
+      "description": "Slight wiry sheriff's wife, thin nervous face, dark hair pinned back, sober gray wool coat, modest 1916 hat",
+      "gender": "female",
+      "preferred": [
+        "Alice",
+        "Sarah",
+        "Jessica"
+      ]
+    },
+    "MRS HALE": {
+      "description": "Larger middle-aged farmer's wife, compassionate sturdy face, brown hair pinned up, heavy dark brown wool coat and plain hat",
+      "gender": "female",
+      "preferred": [
+        "Matilda",
+        "Laura",
+        "Rachel"
+      ]
+    }
+  },
+  "beats": [
+    {
+      "anchor": "This feels good",
+      "shot": "Wide establishing composition: five visitors enter, the three men gather around the stove while two women linger by the door."
+    },
+    {
+      "anchor": "Harry and I had started",
+      "shot": "Medium close-up of Hale describing the previous morning; the attorney listens, notebook in hand."
+    },
+    {
+      "anchor": "What—was she doing",
+      "shot": "Empty wooden rocking chair in the cold farmhouse, an unsettling absence. No flashback or unseen characters."
+    },
+    {
+      "anchor": "Nothing here but kitchen things",
+      "shot": "The men dismiss the disordered kitchen; two women look on with concern."
+    },
+    {
+      "anchor": "her fruit",
+      "shot": "Close detail of broken preserving jars and sticky cherry juice in the cupboard; winter sunlight."
+    },
+    {
+      "anchor": "worrying over trifles",
+      "shot": "The two women draw together as the men dismiss them. Quiet hurt, restrained expressions."
+    },
+    {
+      "anchor": "Those towels get dirty",
+      "shot": "Mrs Hale faces the attorney, standing beside the dirty roller towel."
+    },
+    {
+      "anchor": "I'd hate to have men",
+      "shot": "Mrs Hale and Mrs Peters alone in the kitchen, the stairway empty, shared resentment."
+    },
+    {
+      "anchor": "She had bread set",
+      "shot": "Close detail of an abandoned loaf and covered dough beside a flour-dusted bread box."
+    },
+    {
+      "anchor": "I think there's some here",
+      "shot": "Mrs Hale lifts an intact jar of cherries toward the cold window light."
+    },
+    {
+      "anchor": "It's log cabin pattern",
+      "shot": "Two women studying unfinished quilt pieces on the kitchen table."
+    },
+    {
+      "anchor": "They wonder if she was going",
+      "shot": "The three men at the stairway exchange amused looks while the women sit with the quilt."
+    },
+    {
+      "anchor": "birdcage",
+      "shot": "Detail of an empty wire birdcage with a damaged door on the table."
+    },
+    {
+      "anchor": "Somebody—wrung",
+      "shot": "The two women look at each other in dawning comprehension; small sewing box on the table, no graphic injury."
+    },
+    {
+      "anchor": "Has the bird flown",
+      "shot": "Attorney gestures toward the birdcage while Mrs Hale quietly covers the small box with quilt pieces."
+    },
+    {
+      "anchor": "She liked the bird",
+      "shot": "Intimate two-shot of the women seated at the table, grief and understanding."
+    },
+    {
+      "anchor": "Who's going to punish that",
+      "shot": "Close portrait of Mrs Hale, grief and moral anger, Mrs Peters listening."
+    },
+    {
+      "anchor": "married to the law",
+      "shot": "Sheriff and attorney looking down at the women, who conceal their understanding."
+    },
+    {
+      "anchor": "We call it—knot it",
+      "shot": "Final close-up of Mrs Hale, hand against her coat pocket, her quiet defiant gaze directed toward the attorney."
+    }
+  ]
+}
