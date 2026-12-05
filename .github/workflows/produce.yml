@@ -1,0 +1,54 @@
+name: Produce Trifles
+on:
+  workflow_dispatch:
+    inputs:
+      max_images:
+        description: Maximum total image requests (including reference images and failed attempts)
+        required: true
+        default: '65'
+      max_chars:
+        description: Maximum total ElevenLabs input characters
+        required: true
+        default: '35000'
+      quality:
+        description: Image quality
+        type: choice
+        options: [medium, low, high]
+        default: medium
+      confirm:
+        description: I authorize paid API generation within these request caps
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: trifles-production
+  cancel-in-progress: false
+jobs:
+  produce:
+    if: inputs.confirm
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      THEATRUM_VOICES: ${{ vars.THEATRUM_VOICES }}
+      MAX_IMAGES: ${{ inputs.max_images }}
+      MAX_CHARS: ${{ inputs.max_chars }}
+      QUALITY: ${{ inputs.quality }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests
+      - run: python theatrum.py plan
+      - run: python theatrum.py produce --paid --max-images "$MAX_IMAGES" --max-chars "$MAX_CHARS" --quality "$QUALITY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trifles-production
+          path: output/trifles/
+          retention-days: 7
